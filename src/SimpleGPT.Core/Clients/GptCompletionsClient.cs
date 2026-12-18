@@ -14,7 +14,9 @@ namespace SimpleGPT.Core.Clients
         public string Conversation => _conversation.ToString();
 
         // constructors
+#pragma warning disable CS0618 // the legacy client keeps its original default model
         public GptCompletionsClient(string apiKey) : this(Shared.ModelNames.Gpt3TurboInstruct, apiKey) { }
+#pragma warning restore CS0618
         public GptCompletionsClient(string modeName, string apiKey)
         {
             var openAiUrl = $"{Shared.OpenAiBaseUrl}/v1/completions";

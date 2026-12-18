@@ -7,15 +7,35 @@ There are two basic clients for the Chat and Completions OpenAI APIs respectivel
 The **ChatGptClient** and the **GptCompletionsClient**
 ```csharp
 using SimpleGPT.Core;
+using SimpleGPT.Core.Clients;
 
 const string GPT_API_KEY = "< api-key-here >";
-var chatGpt = new ChatGptClient(Shared.ModelNames.Gpt4Turbo, GPT_API_KEY);
+var chatGpt = new ChatGptClient(Shared.ModelNames.Gpt6Luna, GPT_API_KEY);
 
 chatGpt.AddChatMessage(ChatMessageType.System, "You're a system that help users to get their answers/ideas");
 chatGpt.AddChatMessage(ChatMessageType.User, "Give me ideas for a new software");
 
 var result = await chatGpt.CallGpt();
 ```
+
+When no model is given, `ChatGptClient` and `GptClientFactory` use `gpt-6-luna`.
+
+### Reasoning effort
+Set `ReasoningEffort` to choose how much a model reasons before answering. When it is not set, nothing is sent and the model uses its own default.
+```csharp
+var result = await chatGpt.CallGpt(new GptCallOptions { ReasoningEffort = GptReasoningEffort.High });
+```
+
+| Model | Supported values |
+|---|---|
+| `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna` | `None`, `Low`, `Medium`, `High`, `XHigh`, `Max` |
+| `gpt-6.3-astra`, `gpt-6.1-sol`, `gpt-6-astra` | `Low`, `Medium`, `High`, `XHigh`, `Max` |
+| `gpt-6.2-sol`, `gpt-6.2-astra` | `None` is rejected; other values are validated by the API |
+| GPT-4 and GPT-3.5 models | Not supported |
+
+Combinations known to be unsupported throw an `ArgumentException` before any request is sent. For other models, the API validates the value.
+
+Reasoning counts towards `MaxTokens`, so a low limit can leave no room for the answer. `GptCompletionsClient` ignores this option.
 
 
 ## Evaluator Client

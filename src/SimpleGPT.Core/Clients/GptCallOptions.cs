@@ -46,5 +46,15 @@ namespace SimpleGPT.Core.Clients
         ///     deterministic.
         /// </remarks>
         public float? Temperature { get; set; }
+
+        /// <summary>
+        ///     Gets or sets how much reasoning the model does before answering.
+        ///     When null, nothing is sent and the model uses its own default.
+        /// </summary>
+        /// <remarks>
+        ///     Supported values depend on the model; combinations known to be unsupported throw an
+        ///     <see cref="ArgumentException"/>. Ignored by <see cref="GptCompletionsClient"/>.
+        /// </remarks>
+        public GptReasoningEffort? ReasoningEffort { get; set; }
     }
 }
