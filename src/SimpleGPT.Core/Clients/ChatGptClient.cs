@@ -1,4 +1,5 @@
-﻿using OpenAI;
+﻿using System.ClientModel;
+using OpenAI;
 using OpenAI.Chat;
 
 namespace SimpleGPT.Core.Clients;
@@ -9,13 +10,17 @@ public class ChatGptClient : IChatGptClient
     private readonly ChatClient        _chatClient;
     private readonly List<ChatMessage> _messages = new();
 
+    internal string ModelName { get; }
+
     public string Conversation => _messages.Select(m => m.ToString()).Aggregate((a, b) => $"{a}\n{b}") ?? "";
 
     // ctor
-    public ChatGptClient(string apiKey) : this(Shared.ModelNames.Gpt4Turbo, apiKey) { }
-    public ChatGptClient(string modeName, string apiKey)
+    public ChatGptClient(string apiKey) : this(Shared.ModelNames.DefaultModel, apiKey) { }
+    public ChatGptClient(string modeName, string apiKey) : this(modeName, apiKey, new OpenAIClientOptions()) { }
+    internal ChatGptClient(string modeName, string apiKey, OpenAIClientOptions clientOptions)
     {
-        _client = new OpenAIClient(apiKey);
+        ModelName = modeName;
+        _client = new OpenAIClient(new ApiKeyCredential(apiKey), clientOptions);
         _chatClient = _client.GetChatClient(modeName);
     }
 
@@ -29,12 +34,21 @@ public class ChatGptClient : IChatGptClient
     public Task<string> CallGpt() => CallGpt(Shared.GptOptions.DefaultGeneralPurposes);
     public async Task<string> CallGpt(GptCallOptions options)
     {
+        ReasoningEffortSupport.Validate(ModelName, options.ReasoningEffort);
+
         var chatCompletionsOptions = new ChatCompletionOptions
         {
             Temperature = options.Temperature,
             MaxOutputTokenCount = options.MaxTokens,
             PresencePenalty = options.PresencePenalty
         };
+
+        if (options.ReasoningEffort is { } effort)
+        {
+#pragma warning disable OPENAI001 // the SDK marks reasoning effort as experimental
+            chatCompletionsOptions.ReasoningEffortLevel = new ChatReasoningEffortLevel(ReasoningEffortSupport.ToApiValue(effort));
+#pragma warning restore OPENAI001
+        }
 
         var response = await _chatClient.CompleteChatAsync(_messages, chatCompletionsOptions);
         var responseContent = response.Value.Content.First().Text;
