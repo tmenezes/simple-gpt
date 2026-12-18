@@ -11,6 +11,7 @@
     <PackageProjectUrl>https://github.com/tmenezes/simple-gpt</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/tmenezes/simple-gpt</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>chatgpt; decision; gpt; llm; openai</PackageTags>
     <Description>Simplistic library for adding ChatGPT in your application for decision making, problem solving and context evaluation/recommendation.</Description>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
